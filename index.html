@@ -1,0 +1,3134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Auditoría de Confiabilidad - Bolivia</title>
+    
+    <!-- CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Librerías externas para reportes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+    <style>
+/* Reset y configuración base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    /* Colores principales */
+    --primary-color: #2c5aa0;
+    --secondary-color: #34495e;
+    --accent-color: #e74c3c;
+    --success-color: #27ae60;
+    --warning-color: #f39c12;
+    --danger-color: #e74c3c;
+    --info-color: #3498db;
+    
+    /* Colores de fondo */
+    --bg-primary: #f8f9fa;
+    --bg-secondary: #ffffff;
+    --bg-dark: #2c3e50;
+    
+    /* Colores de texto */
+    --text-primary: #2c3e50;
+    --text-secondary: #7f8c8d;
+    --text-light: #ecf0f1;
+    --text-muted: #95a5a6;
+    
+    /* Sombras */
+    --shadow-light: 0 2px 4px rgba(0,0,0,0.1);
+    --shadow-medium: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-heavy: 0 8px 25px rgba(0,0,0,0.15);
+    
+    /* Bordes */
+    --border-radius: 8px;
+    --border-light: 1px solid #dee2e6;
+    
+    /* Espaciado */
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-xxl: 3rem;
+    
+    /* Transiciones */
+    --transition: all 0.3s ease;
+    --transition-fast: all 0.15s ease;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+/* Login Styles */
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    padding: var(--spacing-md);
+}
+
+.login-card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-heavy);
+    padding: var(--spacing-xxl);
+    width: 100%;
+    max-width: 400px;
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+}
+
+.login-header h1 {
+    color: var(--primary-color);
+    font-size: 2rem;
+    margin-bottom: var(--spacing-sm);
+}
+
+.login-header p {
+    color: var(--text-secondary);
+    font-size: 1rem;
+}
+
+.login-logo {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto var(--spacing-lg) auto;
+    color: white;
+    font-size: 2rem;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+.form-group {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.form-group label {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+}
+
+.form-group input {
+    padding: var(--spacing-md);
+    border: var(--border-light);
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    transition: var(--transition);
+    background: white;
+    padding-left: 40px;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.1);
+    transform: translateY(-1px);
+}
+
+.form-group i {
+    position: absolute;
+    top: 32px;
+    left: 12px;
+    color: var(--text-secondary);
+    z-index: 1;
+}
+
+.login-button {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #1e3d72 100%);
+    color: white;
+    border: none;
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: var(--spacing-md);
+}
+
+.login-button:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-medium);
+}
+
+.login-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.login-error {
+    background: #f8d7da;
+    color: #721c24;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--border-radius);
+    border-left: 4px solid var(--danger-color);
+    margin-bottom: var(--spacing-md);
+    display: none;
+}
+
+.login-error.show {
+    display: block;
+    animation: slideInDown 0.3s ease;
+}
+
+.demo-credentials {
+    margin-top: var(--spacing-lg);
+    padding: var(--spacing-md);
+    background: #f8f9fa;
+    border-radius: var(--border-radius);
+    border-left: 4px solid var(--info-color);
+}
+
+.demo-credentials h4 {
+    color: var(--info-color);
+    margin-bottom: var(--spacing-sm);
+    font-size: 0.9rem;
+}
+
+.demo-credentials p {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-xs);
+}
+
+.demo-credentials strong {
+    color: var(--text-primary);
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: var(--spacing-md);
+    display: none;
+}
+
+.container.show {
+    display: block;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+/* User Info Bar */
+.user-bar {
+    background: var(--bg-secondary);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-light);
+    margin-bottom: var(--spacing-lg);
+    padding: var(--spacing-md) var(--spacing-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+}
+
+.user-details h4 {
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.user-details p {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+.logout-btn {
+    background: var(--danger-color);
+    color: white;
+    border: none;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--border-radius);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.logout-btn:hover {
+    background: #c0392b;
+    transform: translateY(-1px);
+}
+
+/* Header */
+.header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    color: white;
+    padding: var(--spacing-xl) 0;
+    border-radius: var(--border-radius);
+    margin-bottom: var(--spacing-lg);
+    box-shadow: var(--shadow-medium);
+}
+
+.header-content {
+    text-align: center;
+}
+
+.header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: var(--spacing-sm);
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    font-weight: 300;
+}
+
+.header i {
+    margin-right: var(--spacing-sm);
+    font-size: 2.2rem;
+}
+
+/* Navegación por pestañas */
+.nav-tabs {
+    display: flex;
+    background: var(--bg-secondary);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-light);
+    margin-bottom: var(--spacing-lg);
+    overflow-x: auto;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: var(--spacing-md) var(--spacing-lg);
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    min-width: 150px;
+}
+
+.tab-btn:hover {
+    background-color: #f8f9fa;
+    color: var(--primary-color);
+}
+
+.tab-btn.active {
+    background-color: var(--primary-color);
+    color: white;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.tab-btn i {
+    font-size: 1.1rem;
+}
+
+/* Contenido de pestañas */
+.tab-content {
+    display: none;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cards */
+.card {
+    background: var(--bg-secondary);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-light);
+    margin-bottom: var(--spacing-lg);
+    overflow: hidden;
+    transition: var(--transition);
+}
+
+.card:hover {
+    box-shadow: var(--shadow-medium);
+    transform: translateY(-2px);
+}
+
+.card-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: var(--spacing-lg);
+    border-bottom: var(--border-light);
+}
+
+.card-header h3 {
+    color: var(--text-primary);
+    font-size: 1.4rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.card-header i {
+    color: var(--primary-color);
+    font-size: 1.3rem;
+}
+
+.card-body {
+    padding: var(--spacing-lg);
+}
+
+/* Dashboard */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+    gap: var(--spacing-lg);
+}
+
+.stats {
+    display: flex;
+    justify-content: space-around;
+    gap: var(--spacing-md);
+}
+
+.stat-item {
+    text-align: center;
+    padding: var(--spacing-md);
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: var(--border-radius);
+    flex: 1;
+    transition: var(--transition);
+}
+
+.stat-item:hover {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-light);
+}
+
+.stat-number {
+    display: block;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: var(--spacing-xs);
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* Alertas */
+.alert {
+    padding: var(--spacing-md);
+    border-radius: var(--border-radius);
+    margin-bottom: var(--spacing-md);
+    border-left: 4px solid;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.alert-warning {
+    background-color: #fff3cd;
+    border-color: var(--warning-color);
+    color: #856404;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    border-color: var(--danger-color);
+    color: #721c24;
+}
+
+.alert-info {
+    background-color: #d1ecf1;
+    border-color: var(--info-color);
+    color: #0c5460;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    border-color: var(--success-color);
+    color: #155724;
+}
+
+/* Sección header */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-lg);
+    padding: var(--spacing-lg);
+    background: var(--bg-secondary);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-light);
+}
+
+.section-header h2 {
+    color: var(--text-primary);
+    font-size: 1.8rem;
+    font-weight: 600;
+}
+
+/* Botones */
+.btn {
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border: none;
+    border-radius: var(--border-radius);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    text-decoration: none;
+    min-height: 40px;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-medium);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #1e3d72 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #1e3d72 0%, var(--primary-color) 100%);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, var(--text-secondary) 0%, #34495e 100%);
+    color: white;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, var(--success-color) 0%, #1e8449 100%);
+    color: white;
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, var(--warning-color) 0%, #d68910 100%);
+    color: white;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, var(--danger-color) 0%, #c0392b 100%);
+    color: white;
+}
+
+.btn-sm {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: 0.85rem;
+    min-height: 32px;
+}
+
+/* Resto de estilos... (mantengo los anteriores por brevedad) */
+
+/* Formularios */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+}
+
+.container .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.container .form-group label {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+}
+
+.container .form-group input,
+.container .form-group select,
+.container .form-group textarea {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: var(--border-light);
+    border-radius: var(--border-radius);
+    font-size: 0.95rem;
+    transition: var(--transition);
+    background: white;
+}
+
+.container .form-group input:focus,
+.container .form-group select:focus,
+.container .form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.1);
+    transform: translateY(-1px);
+}
+
+.container .form-group textarea {
+    resize: vertical;
+    min-height: 80px;
+    font-family: inherit;
+}
+
+.form-actions {
+    display: flex;
+    gap: var(--spacing-md);
+    justify-content: flex-end;
+    padding-top: var(--spacing-lg);
+    border-top: var(--border-light);
+    margin-top: var(--spacing-lg);
+}
+
+/* Evaluación de confiabilidad */
+.evaluacion-confiabilidad {
+    background: #f8f9fa;
+    padding: var(--spacing-lg);
+    border-radius: var(--border-radius);
+    margin: var(--spacing-lg) 0;
+    border: 2px solid #e9ecef;
+}
+
+.evaluacion-confiabilidad h4 {
+    color: var(--primary-color);
+    margin-bottom: var(--spacing-lg);
+    font-size: 1.3rem;
+    text-align: center;
+    padding-bottom: var(--spacing-md);
+    border-bottom: 2px solid var(--primary-color);
+}
+
+.criterio-evaluacion {
+    background: white;
+    padding: var(--spacing-lg);
+    margin-bottom: var(--spacing-md);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-light);
+    border-left: 4px solid var(--primary-color);
+}
+
+.criterio-evaluacion h5 {
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-md);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+/* Tablas */
+.table-responsive {
+    overflow-x: auto;
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-light);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+table th {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #1e3d72 100%);
+    color: white;
+    padding: var(--spacing-md);
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+table td {
+    padding: var(--spacing-md);
+    border-bottom: var(--border-light);
+    vertical-align: middle;
+}
+
+table tbody tr {
+    transition: var(--transition);
+}
+
+table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* Badges de estado */
+.badge {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge-success {
+    background: var(--success-color);
+    color: white;
+}
+
+.badge-warning {
+    background: var(--warning-color);
+    color: white;
+}
+
+.badge-danger {
+    background: var(--danger-color);
+    color: white;
+}
+
+.badge-info {
+    background: var(--info-color);
+    color: white;
+}
+
+.badge-secondary {
+    background: var(--text-secondary);
+    color: white;
+}
+
+/* Indicadores de confiabilidad */
+.confiabilidad-indicator {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.confiabilidad-bar {
+    width: 60px;
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.confiabilidad-fill {
+    height: 100%;
+    transition: width 0.5s ease;
+}
+
+.confiabilidad-fill.excellent {
+    background: linear-gradient(90deg, var(--success-color) 0%, #2ecc71 100%);
+}
+
+.confiabilidad-fill.good {
+    background: linear-gradient(90deg, #3498db 0%, var(--info-color) 100%);
+}
+
+.confiabilidad-fill.regular {
+    background: linear-gradient(90deg, var(--warning-color) 0%, #f1c40f 100%);
+}
+
+.confiabilidad-fill.poor {
+    background: linear-gradient(90deg, var(--danger-color) 0%, #e55039 100%);
+}
+
+/* Acciones de tabla */
+.table-actions {
+    display: flex;
+    gap: var(--spacing-xs);
+    flex-wrap: wrap;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+    background: white;
+    margin: 5% auto;
+    padding: 0;
+    border-radius: var(--border-radius);
+    max-width: 800px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-heavy);
+}
+
+.modal-header {
+    padding: var(--spacing-lg);
+    border-bottom: var(--border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.modal-body {
+    padding: var(--spacing-lg);
+}
+
+.close {
+    color: var(--text-secondary);
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: var(--transition);
+}
+
+.close:hover {
+    color: var(--danger-color);
+    background: rgba(231, 76, 60, 0.1);
+}
+
+/* Cuentas principales */
+.cuentas-principales {
+    background: #f8f9fa;
+    padding: var(--spacing-lg);
+    border-radius: var(--border-radius);
+    margin: var(--spacing-lg) 0;
+    border: 2px solid #e9ecef;
+}
+
+.cuentas-principales h4 {
+    color: var(--primary-color);
+    margin-bottom: var(--spacing-lg);
+    font-size: 1.2rem;
+    text-align: center;
+}
+
+/* Normativa */
+.normativa-section {
+    background: white;
+    padding: var(--spacing-lg);
+    border-radius: var(--border-radius);
+    margin-bottom: var(--spacing-lg);
+    box-shadow: var(--shadow-light);
+}
+
+.normativa-section h3 {
+    color: var(--primary-color);
+    margin-bottom: var(--spacing-md);
+    font-size: 1.3rem;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: var(--spacing-sm);
+}
+
+.normativa-list {
+    list-style: none;
+    padding: 0;
+}
+
+.normativa-list li {
+    padding: var(--spacing-sm) 0;
+    border-bottom: 1px solid #f8f9fa;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+}
+
+.normativa-list li:before {
+    content: "▶";
+    color: var(--primary-color);
+    font-weight: bold;
+    margin-top: 2px;
+}
+
+/* Reportes */
+.report-filters {
+    background: #f8f9fa;
+    padding: var(--spacing-lg);
+    border-radius: var(--border-radius);
+    margin-bottom: var(--spacing-lg);
+    border: 2px solid #e9ecef;
+}
+
+.report-actions {
+    display: flex;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: var(--spacing-lg);
+}
+
+/* Estados de validación */
+.container .form-group input.valid,
+.container .form-group select.valid,
+.container .form-group textarea.valid {
+    border-color: var(--success-color);
+    background-color: #f8fff8;
+}
+
+.container .form-group input.invalid,
+.container .form-group select.invalid,
+.container .form-group textarea.invalid {
+    border-color: var(--danger-color);
+    background-color: #fff8f8;
+}
+
+.error-message {
+    color: var(--danger-color);
+    font-size: 0.8rem;
+    margin-top: var(--spacing-xs);
+    display: none;
+}
+
+.error-message.show {
+    display: block;
+    animation: slideInDown 0.3s ease;
+}
+
+/* Welcome card */
+.welcome-card {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: var(--border-radius);
+    padding: var(--spacing-xxl);
+    margin-bottom: var(--spacing-lg);
+    text-align: center;
+    border-left: 6px solid var(--primary-color);
+}
+
+.welcome-card h2 {
+    color: var(--primary-color);
+    font-size: 2rem;
+    margin-bottom: var(--spacing-md);
+}
+
+.welcome-card p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin-bottom: var(--spacing-lg);
+}
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-lg);
+}
+
+.quick-action {
+    background: white;
+    padding: var(--spacing-lg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-light);
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+    border-left: 4px solid var(--primary-color);
+}
+
+.quick-action:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-medium);
+    border-left-color: var(--accent-color);
+}
+
+.quick-action i {
+    font-size: 2rem;
+    color: var(--primary-color);
+    margin-bottom: var(--spacing-sm);
+}
+
+.quick-action h4 {
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-xs);
+}
+
+.quick-action p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .header h1 {
+        font-size: 2rem;
+    }
+    
+    .nav-tabs {
+        flex-direction: column;
+    }
+    
+    .tab-btn {
+        min-width: auto;
+        padding: var(--spacing-md);
+    }
+    
+    .section-header {
+        flex-direction: column;
+        gap: var(--spacing-md);
+        text-align: center;
+    }
+    
+    .stats {
+        flex-direction: column;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .user-bar {
+        flex-direction: column;
+        gap: var(--spacing-md);
+        text-align: center;
+    }
+    
+    .quick-actions {
+        grid-template-columns: 1fr;
+    }
+    
+    .welcome-card h2 {
+        font-size: 1.5rem;
+    }
+    
+    .welcome-card p {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: var(--spacing-xl);
+    }
+    
+    .header h1 {
+        font-size: 1.5rem;
+    }
+    
+    .header p {
+        font-size: 1rem;
+    }
+}
+
+/* Elementos dinámicos adicionales */
+.chart-bars {
+    margin: 20px 0;
+}
+
+.chart-bar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 10px;
+}
+
+.chart-bar label {
+    width: 80px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.bar {
+    flex: 1;
+    height: 20px;
+    background: #f0f0f0;
+    border-radius: 10px;
+    overflow: hidden;
+    max-width: 200px;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+}
+
+.bar-fill.excellent {
+    background: linear-gradient(90deg, #27ae60 0%, #2ecc71 100%);
+}
+
+.bar-fill.good {
+    background: linear-gradient(90deg, #3498db 0%, #5dade2 100%);
+}
+
+.bar-fill.regular {
+    background: linear-gradient(90deg, #f39c12 0%, #f1c40f 100%);
+}
+
+.bar-fill.poor {
+    background: linear-gradient(90deg, #e74c3c 0%, #ec7063 100%);
+}
+
+.auditoria-detail .detail-section {
+    background: #f8f9fa;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    border-left: 4px solid var(--primary-color);
+}
+
+.auditoria-detail .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.confiabilidad-detail .confiabilidad-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+    padding: 10px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.confiabilidad-detail .confiabilidad-item span:first-child {
+    width: 120px;
+    font-weight: 600;
+}
+
+.confiabilidad-total {
+    margin-top: 20px;
+    padding: 15px;
+    background: var(--primary-color);
+    color: white;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.observaciones-detail .observacion-item {
+    margin-bottom: 15px;
+    padding: 15px;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid #3498db;
+}
+
+.observacion-item h6 {
+    color: var(--primary-color);
+    margin-bottom: 8px;
+    font-size: 1rem;
+}
+
+.observacion-item p {
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    text-align: center;
+    border-left: 4px solid var(--primary-color);
+}
+
+.stat-card h5 {
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+}
+
+.stat-card .stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.confiabilidad-preview {
+    animation: slideInDown 0.3s ease;
+}
+
+/* Print styles */
+@media print {
+    .nav-tabs,
+    .btn,
+    .form-actions,
+    .user-bar,
+    .logout-btn {
+        display: none !important;
+    }
+    
+    .card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+        page-break-inside: avoid;
+    }
+    
+    .header {
+        background: white !important;
+        color: black !important;
+    }
+    
+    body {
+        font-size: 12px;
+    }
+    
+    .table-responsive {
+        overflow: visible;
+    }
+}
+    </style>
+</head>
+<body>
+    <!-- Login Container -->
+    <div id="login-container" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h1>Sistema de Auditoría</h1>
+                <p>Confiabilidad Boliviana</p>
+            </div>
+
+            <div id="login-error" class="login-error">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="login-error-message">Usuario o contraseña incorrectos</span>
+            </div>
+
+            <form id="login-form" class="login-form">
+                <div class="form-group">
+                    <label for="username">Usuario</label>
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="username" name="username" required autocomplete="username">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" name="password" required autocomplete="current-password">
+                </div>
+                
+                <button type="submit" id="login-button" class="login-button">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Iniciar Sesión
+                </button>
+            </form>
+
+            <div class="demo-credentials">
+                <h4><i class="fas fa-info-circle"></i> Credenciales de Demo</h4>
+                <p><strong>Usuario:</strong> admin</p>
+                <p><strong>Contraseña:</strong> admin123</p>
+                <hr style="margin: 10px 0; border: none; border-top: 1px solid #ddd;">
+                <p><strong>Usuario:</strong> auditor</p>
+                <p><strong>Contraseña:</strong> auditor123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application Container -->
+    <div id="app-container" class="container">
+        <!-- User Bar -->
+        <div class="user-bar">
+            <div class="user-info">
+                <div class="user-avatar" id="user-avatar">A</div>
+                <div class="user-details">
+                    <h4 id="user-name">Usuario</h4>
+                    <p id="user-role">Rol del usuario</p>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                Cerrar Sesión
+            </button>
+        </div>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-chart-line"></i> Sistema de Auditoría de Confiabilidad</h1>
+                <p>Conforme a Normativa Boliviana de Auditoría</p>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="dashboard">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </button>
+            <button class="tab-btn" data-tab="auditoria">
+                <i class="fas fa-search"></i> Auditoría
+            </button>
+            <button class="tab-btn" data-tab="estados-financieros">
+                <i class="fas fa-file-invoice-dollar"></i> Estados Financieros
+            </button>
+            <button class="tab-btn" data-tab="normativa">
+                <i class="fas fa-book"></i> Normativa
+            </button>
+            <button class="tab-btn" data-tab="reportes">
+                <i class="fas fa-file-alt"></i> Reportes
+            </button>
+        </nav>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <!-- Welcome Card -->
+            <div class="welcome-card">
+                <h2>¡Bienvenido al Sistema de Auditoría!</h2>
+                <p>Gestiona auditorías de confiabilidad conforme a las normativas bolivianas de manera eficiente y profesional.</p>
+                
+                <div class="quick-actions">
+                    <div class="quick-action" onclick="switchToTab('auditoria'); mostrarFormularioAuditoria();">
+                        <i class="fas fa-plus-circle"></i>
+                        <h4>Nueva Auditoría</h4>
+                        <p>Crear una nueva evaluación de auditoría</p>
+                    </div>
+                    <div class="quick-action" onclick="switchToTab('estados-financieros'); mostrarFormularioEstado();">
+                        <i class="fas fa-file-invoice"></i>
+                        <h4>Estado Financiero</h4>
+                        <p>Registrar nuevo estado financiero</p>
+                    </div>
+                    <div class="quick-action" onclick="switchToTab('reportes')">
+                        <i class="fas fa-chart-bar"></i>
+                        <h4>Generar Reporte</h4>
+                        <p>Crear reportes personalizados</p>
+                    </div>
+                    <div class="quick-action" onclick="switchToTab('normativa')">
+                        <i class="fas fa-book-open"></i>
+                        <h4>Ver Normativa</h4>
+                        <p>Consultar marcos normativos</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-pie"></i> Resumen de Auditorías</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats">
+                            <div class="stat-item">
+                                <span class="stat-number" id="total-auditorias">0</span>
+                                <span class="stat-label">Total Auditorías</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="auditorias-completadas">0</span>
+                                <span class="stat-label">Completadas</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="auditorias-pendientes">0</span>
+                                <span class="stat-label">Pendientes</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Alertas de Confiabilidad</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="alertas-confiabilidad">
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle"></i>
+                                Sistema listo para comenzar. No hay alertas de confiabilidad.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auditoría Tab -->
+        <div id="auditoria" class="tab-content">
+            <div class="section-header">
+                <h2>Gestión de Auditorías</h2>
+                <button class="btn btn-primary" onclick="mostrarFormularioAuditoria()">
+                    <i class="fas fa-plus"></i> Nueva Auditoría
+                </button>
+            </div>
+
+            <!-- Formulario de Auditoría -->
+            <div id="formulario-auditoria" class="card" style="display: none;">
+                <div class="card-header">
+                    <h3>Formulario de Auditoría</h3>
+                </div>
+                <div class="card-body">
+                    <form id="form-auditoria">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="empresa">Empresa:</label>
+                                <input type="text" id="empresa" name="empresa" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="nit">NIT:</label>
+                                <input type="text" id="nit" name="nit" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="periodo">Período:</label>
+                                <input type="text" id="periodo" name="periodo" placeholder="2024" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="auditor">Auditor Responsable:</label>
+                                <input type="text" id="auditor" name="auditor" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="fecha-inicio">Fecha Inicio:</label>
+                                <input type="date" id="fecha-inicio" name="fechaInicio" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="fecha-fin">Fecha Fin:</label>
+                                <input type="date" id="fecha-fin" name="fechaFin">
+                            </div>
+                        </div>
+
+                        <!-- Evaluación de Confiabilidad -->
+                        <div class="evaluacion-confiabilidad">
+                            <h4>Evaluación de Confiabilidad según NAB (Normas de Auditoría de Bolivia)</h4>
+                            
+                            <div class="criterio-evaluacion">
+                                <h5>1. Control Interno</h5>
+                                <div class="form-group">
+                                    <label for="control-interno">Calificación (1-5):</label>
+                                    <select id="control-interno" name="controlInterno" required>
+                                        <option value="">Seleccionar</option>
+                                        <option value="1">1 - Deficiente</option>
+                                        <option value="2">2 - Insuficiente</option>
+                                        <option value="3">3 - Regular</option>
+                                        <option value="4">4 - Bueno</option>
+                                        <option value="5">5 - Excelente</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="observaciones-control">Observaciones:</label>
+                                    <textarea id="observaciones-control" name="observacionesControl"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="criterio-evaluacion">
+                                <h5>2. Documentación de Respaldo</h5>
+                                <div class="form-group">
+                                    <label for="documentacion">Calificación (1-5):</label>
+                                    <select id="documentacion" name="documentacion" required>
+                                        <option value="">Seleccionar</option>
+                                        <option value="1">1 - Deficiente</option>
+                                        <option value="2">2 - Insuficiente</option>
+                                        <option value="3">3 - Regular</option>
+                                        <option value="4">4 - Bueno</option>
+                                        <option value="5">5 - Excelente</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="observaciones-doc">Observaciones:</label>
+                                    <textarea id="observaciones-doc" name="observacionesDoc"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="criterio-evaluacion">
+                                <h5>3. Cumplimiento Normativo</h5>
+                                <div class="form-group">
+                                    <label for="cumplimiento">Calificación (1-5):</label>
+                                    <select id="cumplimiento" name="cumplimiento" required>
+                                        <option value="">Seleccionar</option>
+                                        <option value="1">1 - Deficiente</option>
+                                        <option value="2">2 - Insuficiente</option>
+                                        <option value="3">3 - Regular</option>
+                                        <option value="4">4 - Bueno</option>
+                                        <option value="5">5 - Excelente</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="observaciones-cumpl">Observaciones:</label>
+                                    <textarea id="observaciones-cumpl" name="observacionesCumpl"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="criterio-evaluacion">
+                                <h5>4. Consistencia de Registros</h5>
+                                <div class="form-group">
+                                    <label for="consistencia">Calificación (1-5):</label>
+                                    <select id="consistencia" name="consistencia" required>
+                                        <option value="">Seleccionar</option>
+                                        <option value="1">1 - Deficiente</option>
+                                        <option value="2">2 - Insuficiente</option>
+                                        <option value="3">3 - Regular</option>
+                                        <option value="4">4 - Bueno</option>
+                                        <option value="5">5 - Excelente</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="observaciones-consist">Observaciones:</label>
+                                    <textarea id="observaciones-consist" name="observacionesConsist"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Guardar Auditoría
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="cancelarFormulario()">
+                                <i class="fas fa-times"></i> Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Lista de Auditorías -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Auditorías Registradas</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="tabla-auditorias">
+                            <thead>
+                                <tr>
+                                    <th>Empresa</th>
+                                    <th>NIT</th>
+                                    <th>Período</th>
+                                    <th>Auditor</th>
+                                    <th>Confiabilidad</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-auditorias">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 2rem; color: #7f8c8d;">
+                                        <i class="fas fa-inbox" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                                        No hay auditorías registradas. Haga clic en "Nueva Auditoría" para comenzar.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estados Financieros Tab -->
+        <div id="estados-financieros" class="tab-content">
+            <div class="section-header">
+                <h2>Estados Financieros</h2>
+                <button class="btn btn-primary" onclick="mostrarFormularioEstado()">
+                    <i class="fas fa-plus"></i> Nuevo Estado Financiero
+                </button>
+            </div>
+
+            <!-- Formulario Estados Financieros -->
+            <div id="formulario-estado" class="card" style="display: none;">
+                <div class="card-header">
+                    <h3>Registro de Estado Financiero</h3>
+                </div>
+                <div class="card-body">
+                    <form id="form-estado-financiero">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="ef-empresa">Empresa:</label>
+                                <input type="text" id="ef-empresa" name="empresa" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="ef-tipo">Tipo de Estado:</label>
+                                <select id="ef-tipo" name="tipo" required>
+                                    <option value="">Seleccionar</option>
+                                    <option value="balance-general">Balance General</option>
+                                    <option value="estado-resultados">Estado de Resultados</option>
+                                    <option value="flujo-efectivo">Flujo de Efectivo</option>
+                                    <option value="cambios-patrimonio">Cambios en el Patrimonio</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ef-periodo">Período:</label>
+                                <input type="text" id="ef-periodo" name="periodo" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="ef-fecha">Fecha:</label>
+                                <input type="date" id="ef-fecha" name="fecha" required>
+                            </div>
+                        </div>
+
+                        <!-- Cuentas principales -->
+                        <div class="cuentas-principales">
+                            <h4>Cuentas Principales (en Bs.)</h4>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="activo-corriente">Activo Corriente:</label>
+                                    <input type="number" id="activo-corriente" name="activoCorriente" step="0.01">
+                                </div>
+                                <div class="form-group">
+                                    <label for="activo-no-corriente">Activo No Corriente:</label>
+                                    <input type="number" id="activo-no-corriente" name="activoNoCorriente" step="0.01">
+                                </div>
+                                <div class="form-group">
+                                    <label for="pasivo-corriente">Pasivo Corriente:</label>
+                                    <input type="number" id="pasivo-corriente" name="pasivoCorriente" step="0.01">
+                                </div>
+                                <div class="form-group">
+                                    <label for="pasivo-no-corriente">Pasivo No Corriente:</label>
+                                    <input type="number" id="pasivo-no-corriente" name="pasivoNoCorriente" step="0.01">
+                                </div>
+                                <div class="form-group">
+                                    <label for="patrimonio">Patrimonio:</label>
+                                    <input type="number" id="patrimonio" name="patrimonio" step="0.01">
+                                </div>
+                                <div class="form-group">
+                                    <label for="ingresos">Ingresos:</label>
+                                    <input type="number" id="ingresos" name="ingresos" step="0.01">
+                                </div>
+                                <div class="form-group">
+                                    <label for="gastos">Gastos:</label>
+                                    <input type="number" id="gastos" name="gastos" step="0.01">
+                                </div>
+                                <div class="form-group">
+                                    <label for="utilidad-neta">Utilidad Neta:</label>
+                                    <input type="number" id="utilidad-neta" name="utilidadNeta" step="0.01">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Guardar Estado Financiero
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="cancelarFormularioEstado()">
+                                <i class="fas fa-times"></i> Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Lista de Estados Financieros -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Estados Financieros Registrados</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="tabla-estados">
+                            <thead>
+                                <tr>
+                                    <th>Empresa</th>
+                                    <th>Tipo</th>
+                                    <th>Período</th>
+                                    <th>Fecha</th>
+                                    <th>Total Activos</th>
+                                    <th>Patrimonio</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-estados">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 2rem; color: #7f8c8d;">
+                                        <i class="fas fa-inbox" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                                        No hay estados financieros registrados. Haga clic en "Nuevo Estado Financiero" para comenzar.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Normativa Tab -->
+        <div id="normativa" class="tab-content">
+            <div class="section-header">
+                <h2>Normativa de Auditoría de Bolivia</h2>
+            </div>
+            <div id="normativa-content">
+                <!-- Contenido de normativa se carga dinámicamente -->
+            </div>
+        </div>
+
+        <!-- Reportes Tab -->
+        <div id="reportes" class="tab-content">
+            <div class="section-header">
+                <h2>Generación de Reportes</h2>
+            </div>
+            <div id="reportes-content">
+                <!-- Contenido de reportes se carga dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript integrado -->
+    <script>
+        // Sistema de Auditoría de Confiabilidad - Bolivia
+        // Con sistema de login y datos desde cero
+
+        // Usuarios del sistema
+        const USERS = {
+            'admin': {
+                password: 'admin123',
+                name: 'Administrador',
+                role: 'Administrador del Sistema',
+                avatar: 'A'
+            },
+            'auditor': {
+                password: 'auditor123',
+                name: 'Auditor Principal',
+                role: 'Auditor Certificado',
+                avatar: 'A'
+            }
+        };
+
+        let currentUser = null;
+
+        // Login functionality
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const loginButton = document.getElementById('login-button');
+            const loginError = document.getElementById('login-error');
+            
+            // Mostrar loading
+            loginButton.disabled = true;
+            loginButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
+            
+            // Simular delay de autenticación
+            setTimeout(() => {
+                if (USERS[username] && USERS[username].password === password) {
+                    // Login exitoso
+                    currentUser = {
+                        username: username,
+                        ...USERS[username]
+                    };
+                    
+                    // Guardar sesión
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    
+                    // Mostrar aplicación
+                    showApp();
+                } else {
+                    // Login fallido
+                    loginError.classList.add('show');
+                    loginButton.disabled = false;
+                    loginButton.innerHTML = '<i class="fas fa-sign-in-alt"></i> Iniciar Sesión';
+                    
+                    // Ocultar error después de 3 segundos
+                    setTimeout(() => {
+                        loginError.classList.remove('show');
+                    }, 3000);
+                }
+            }, 1000);
+        });
+
+        // Función para mostrar la aplicación
+        function showApp() {
+            document.getElementById('login-container').style.display = 'none';
+            document.getElementById('app-container').classList.add('show');
+            
+            // Actualizar info del usuario
+            document.getElementById('user-name').textContent = currentUser.name;
+            document.getElementById('user-role').textContent = currentUser.role;
+            document.getElementById('user-avatar').textContent = currentUser.avatar;
+            
+            // Inicializar sistema
+            window.sistemaAuditoria = new SistemaAuditoria();
+        }
+
+        // Función para cerrar sesión
+        function logout() {
+            if (confirm('¿Está seguro de que desea cerrar sesión?')) {
+                currentUser = null;
+                localStorage.removeItem('currentUser');
+                document.getElementById('login-container').style.display = 'flex';
+                document.getElementById('app-container').classList.remove('show');
+                document.getElementById('app-container').style.display = 'none';
+                
+                // Limpiar formulario de login
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+                document.getElementById('login-error').classList.remove('show');
+            }
+        }
+
+        // Verificar sesión al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showApp();
+            }
+        });
+
+        // Función para cambiar de pestaña (usada en quick actions)
+        function switchToTab(tabName) {
+            const targetBtn = document.querySelector(`[data-tab="${tabName}"]`);
+            if (targetBtn) {
+                targetBtn.click();
+            }
+        }
+
+        class SistemaAuditoria {
+            constructor() {
+                // Inicializar con arrays vacíos - datos desde cero
+                this.auditorias = JSON.parse(localStorage.getItem('auditorias')) || [];
+                this.estadosFinancieros = JSON.parse(localStorage.getItem('estadosFinancieros')) || [];
+                this.currentAuditoriaId = null;
+                this.currentEstadoId = null;
+                
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.loadDashboard();
+                this.loadAuditorias();
+                this.loadEstadosFinancieros();
+                this.loadNormativa();
+                this.setupFormValidation();
+            }
+
+            // Event Listeners
+            setupEventListeners() {
+                // Navegación por pestañas
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.switchTab(e.target.dataset.tab);
+                    });
+                });
+
+                // Formulario de auditoría
+                const formAuditoria = document.getElementById('form-auditoria');
+                if (formAuditoria) {
+                    formAuditoria.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        this.saveAuditoria(e.target);
+                    });
+                }
+
+                // Formulario de estado financiero
+                const formEstado = document.getElementById('form-estado-financiero');
+                if (formEstado) {
+                    formEstado.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        this.saveEstadoFinanciero(e.target);
+                    });
+                }
+
+                // Auto-guardar en localStorage
+                window.addEventListener('beforeunload', () => {
+                    this.saveToLocalStorage();
+                });
+
+                // Cálculo automático de confiabilidad
+                this.setupConfiabilidadCalculation();
+            }
+
+            // Cambiar pestañas
+            switchTab(tabName) {
+                // Ocultar todas las pestañas
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Desactivar todos los botones
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+
+                // Activar la pestaña seleccionada
+                const targetTab = document.getElementById(tabName);
+                const targetBtn = document.querySelector(`[data-tab="${tabName}"]`);
+                
+                if (targetTab && targetBtn) {
+                    targetTab.classList.add('active');
+                    targetBtn.classList.add('active');
+                    
+                    // Cargar contenido específico de la pestaña
+                    switch(tabName) {
+                        case 'dashboard':
+                            this.loadDashboard();
+                            break;
+                        case 'auditoria':
+                            this.loadAuditorias();
+                            break;
+                        case 'estados-financieros':
+                            this.loadEstadosFinancieros();
+                            break;
+                        case 'normativa':
+                            this.loadNormativa();
+                            break;
+                        case 'reportes':
+                            this.loadReportes();
+                            break;
+                    }
+                }
+            }
+
+            // Dashboard
+            loadDashboard() {
+                this.updateDashboardStats();
+                this.updateAlertasConfiabilidad();
+            }
+
+            updateDashboardStats() {
+                const totalAuditorias = this.auditorias.length;
+                const completadas = this.auditorias.filter(a => a.estado === 'completada').length;
+                const pendientes = this.auditorias.filter(a => a.estado === 'pendiente').length;
+
+                document.getElementById('total-auditorias').textContent = totalAuditorias;
+                document.getElementById('auditorias-completadas').textContent = completadas;
+                document.getElementById('auditorias-pendientes').textContent = pendientes;
+            }
+
+            updateAlertasConfiabilidad() {
+                const alertasContainer = document.getElementById('alertas-confiabilidad');
+                const auditoriasBajaConfiabilidad = this.auditorias.filter(a => a.nivelConfiabilidad < 3);
+                
+                alertasContainer.innerHTML = '';
+                
+                if (auditoriasBajaConfiabilidad.length === 0) {
+                    if (this.auditorias.length === 0) {
+                        alertasContainer.innerHTML = `
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle"></i>
+                                Sistema listo para comenzar. No hay alertas de confiabilidad.
+                            </div>
+                        `;
+                    } else {
+                        alertasContainer.innerHTML = `
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                No hay alertas de confiabilidad actualmente. Todas las auditorías tienen niveles aceptables.
+                            </div>
+                        `;
+                    }
+                } else {
+                    auditoriasBajaConfiabilidad.forEach(auditoria => {
+                        const alertType = auditoria.nivelConfiabilidad < 2 ? 'danger' : 'warning';
+                        alertasContainer.innerHTML += `
+                            <div class="alert alert-${alertType}">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <strong>${auditoria.empresa}</strong>: Nivel de confiabilidad ${this.getConfiabilidadText(auditoria.nivelConfiabilidad)}
+                            </div>
+                        `;
+                    });
+                }
+            }
+
+            // Auditorías
+            mostrarFormularioAuditoria() {
+                document.getElementById('formulario-auditoria').style.display = 'block';
+                document.getElementById('formulario-auditoria').scrollIntoView({ behavior: 'smooth' });
+                this.currentAuditoriaId = null;
+            }
+
+            cancelarFormulario() {
+                document.getElementById('formulario-auditoria').style.display = 'none';
+                document.getElementById('form-auditoria').reset();
+                this.currentAuditoriaId = null;
+                
+                // Limpiar vista previa de confiabilidad
+                const previewElement = document.getElementById('confiabilidad-preview');
+                if (previewElement) {
+                    previewElement.remove();
+                }
+            }
+
+            saveAuditoria(form) {
+                const formData = new FormData(form);
+                const auditoria = {
+                    id: this.currentAuditoriaId || Date.now(),
+                    empresa: formData.get('empresa'),
+                    nit: formData.get('nit'),
+                    periodo: formData.get('periodo'),
+                    auditor: formData.get('auditor'),
+                    fechaInicio: formData.get('fechaInicio'),
+                    fechaFin: formData.get('fechaFin'),
+                    controlInterno: parseInt(formData.get('controlInterno')),
+                    documentacion: parseInt(formData.get('documentacion')),
+                    cumplimiento: parseInt(formData.get('cumplimiento')),
+                    consistencia: parseInt(formData.get('consistencia')),
+                    observacionesControl: formData.get('observacionesControl'),
+                    observacionesDoc: formData.get('observacionesDoc'),
+                    observacionesCumpl: formData.get('observacionesCumpl'),
+                    observacionesConsist: formData.get('observacionesConsist'),
+                    fechaCreacion: this.currentAuditoriaId ? this.auditorias.find(a => a.id === this.currentAuditoriaId).fechaCreacion : new Date().toISOString(),
+                    fechaModificacion: new Date().toISOString(),
+                    estado: formData.get('fechaFin') ? 'completada' : 'pendiente',
+                    creadoPor: currentUser.username
+                };
+
+                // Calcular nivel de confiabilidad
+                auditoria.nivelConfiabilidad = this.calculateConfiabilidad(auditoria);
+
+                if (this.currentAuditoriaId) {
+                    // Editar auditoría existente
+                    const index = this.auditorias.findIndex(a => a.id === this.currentAuditoriaId);
+                    this.auditorias[index] = auditoria;
+                } else {
+                    // Nueva auditoría
+                    this.auditorias.push(auditoria);
+                }
+
+                this.saveToLocalStorage();
+                this.loadAuditorias();
+                this.cancelarFormulario();
+                
+                this.showNotification('Auditoría guardada exitosamente', 'success');
+            }
+
+            calculateConfiabilidad(auditoria) {
+                const promedio = (auditoria.controlInterno + auditoria.documentacion + 
+                                 auditoria.cumplimiento + auditoria.consistencia) / 4;
+                return Math.round(promedio * 10) / 10;
+            }
+
+            getConfiabilidadText(nivel) {
+                if (nivel >= 4.5) return 'Excelente';
+                if (nivel >= 3.5) return 'Bueno';
+                if (nivel >= 2.5) return 'Regular';
+                if (nivel >= 1.5) return 'Deficiente';
+                return 'Crítico';
+            }
+
+            getConfiabilidadClass(nivel) {
+                if (nivel >= 4.5) return 'excellent';
+                if (nivel >= 3.5) return 'good';
+                if (nivel >= 2.5) return 'regular';
+                return 'poor';
+            }
+
+            loadAuditorias() {
+                const tbody = document.getElementById('tbody-auditorias');
+                if (!tbody) return;
+
+                tbody.innerHTML = '';
+
+                if (this.auditorias.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 2rem; color: #7f8c8d;">
+                                <i class="fas fa-inbox" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                                No hay auditorías registradas. Haga clic en "Nueva Auditoría" para comenzar.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                this.auditorias.forEach(auditoria => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><strong>${auditoria.empresa}</strong></td>
+                        <td>${auditoria.nit}</td>
+                        <td>${auditoria.periodo}</td>
+                        <td>${auditoria.auditor}</td>
+                        <td>
+                            <div class="confiabilidad-indicator">
+                                <div class="confiabilidad-bar">
+                                    <div class="confiabilidad-fill ${this.getConfiabilidadClass(auditoria.nivelConfiabilidad)}" 
+                                         style="width: ${(auditoria.nivelConfiabilidad / 5) * 100}%"></div>
+                                </div>
+                                <span>${auditoria.nivelConfiabilidad}/5</span>
+                                <small>(${this.getConfiabilidadText(auditoria.nivelConfiabilidad)})</small>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge badge-${auditoria.estado === 'completada' ? 'success' : 'warning'}">
+                                ${auditoria.estado === 'completada' ? 'Completada' : 'Pendiente'}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="btn btn-sm btn-primary" onclick="sistemaAuditoria.editarAuditoria(${auditoria.id})" title="Editar auditoría">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-success" onclick="sistemaAuditoria.verDetalleAuditoria(${auditoria.id})" title="Ver detalle">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="sistemaAuditoria.eliminarAuditoria(${auditoria.id})" title="Eliminar auditoría">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            editarAuditoria(id) {
+                const auditoria = this.auditorias.find(a => a.id === id);
+                if (!auditoria) return;
+
+                this.currentAuditoriaId = id;
+                
+                // Llenar el formulario con los datos
+                document.getElementById('empresa').value = auditoria.empresa;
+                document.getElementById('nit').value = auditoria.nit;
+                document.getElementById('periodo').value = auditoria.periodo;
+                document.getElementById('auditor').value = auditoria.auditor;
+                document.getElementById('fecha-inicio').value = auditoria.fechaInicio;
+                document.getElementById('fecha-fin').value = auditoria.fechaFin || '';
+                document.getElementById('control-interno').value = auditoria.controlInterno;
+                document.getElementById('documentacion').value = auditoria.documentacion;
+                document.getElementById('cumplimiento').value = auditoria.cumplimiento;
+                document.getElementById('consistencia').value = auditoria.consistencia;
+                document.getElementById('observaciones-control').value = auditoria.observacionesControl || '';
+                document.getElementById('observaciones-doc').value = auditoria.observacionesDoc || '';
+                document.getElementById('observaciones-cumpl').value = auditoria.observacionesCumpl || '';
+                document.getElementById('observaciones-consist').value = auditoria.observacionesConsist || '';
+
+                this.mostrarFormularioAuditoria();
+                this.updateConfiabilidadPreview();
+            }
+
+            verDetalleAuditoria(id) {
+                const auditoria = this.auditorias.find(a => a.id === id);
+                if (!auditoria) return;
+
+                const modal = this.createModal('Detalle de Auditoría', this.generateAuditoriaDetail(auditoria));
+                document.body.appendChild(modal);
+                modal.style.display = 'block';
+            }
+
+            generateAuditoriaDetail(auditoria) {
+                return `
+                    <div class="auditoria-detail">
+                        <div class="detail-section">
+                            <h4><i class="fas fa-building"></i> Información General</h4>
+                            <div class="detail-grid">
+                                <div><strong>Empresa:</strong> ${auditoria.empresa}</div>
+                                <div><strong>NIT:</strong> ${auditoria.nit}</div>
+                                <div><strong>Período:</strong> ${auditoria.periodo}</div>
+                                <div><strong>Auditor:</strong> ${auditoria.auditor}</div>
+                                <div><strong>Fecha Inicio:</strong> ${new Date(auditoria.fechaInicio).toLocaleDateString('es-BO')}</div>
+                                <div><strong>Fecha Fin:</strong> ${auditoria.fechaFin ? new Date(auditoria.fechaFin).toLocaleDateString('es-BO') : 'Pendiente'}</div>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h4><i class="fas fa-chart-bar"></i> Evaluación de Confiabilidad</h4>
+                            <div class="confiabilidad-detail">
+                                <div class="confiabilidad-item">
+                                    <span>Control Interno:</span>
+                                    <div class="confiabilidad-bar">
+                                        <div class="confiabilidad-fill ${this.getConfiabilidadClass(auditoria.controlInterno)}" 
+                                             style="width: ${(auditoria.controlInterno / 5) * 100}%"></div>
+                                    </div>
+                                    <span>${auditoria.controlInterno}/5</span>
+                                </div>
+                                <div class="confiabilidad-item">
+                                    <span>Documentación:</span>
+                                    <div class="confiabilidad-bar">
+                                        <div class="confiabilidad-fill ${this.getConfiabilidadClass(auditoria.documentacion)}" 
+                                             style="width: ${(auditoria.documentacion / 5) * 100}%"></div>
+                                    </div>
+                                    <span>${auditoria.documentacion}/5</span>
+                                </div>
+                                <div class="confiabilidad-item">
+                                    <span>Cumplimiento:</span>
+                                    <div class="confiabilidad-bar">
+                                        <div class="confiabilidad-fill ${this.getConfiabilidadClass(auditoria.cumplimiento)}" 
+                                             style="width: ${(auditoria.cumplimiento / 5) * 100}%"></div>
+                                    </div>
+                                    <span>${auditoria.cumplimiento}/5</span>
+                                </div>
+                                <div class="confiabilidad-item">
+                                    <span>Consistencia:</span>
+                                    <div class="confiabilidad-bar">
+                                        <div class="confiabilidad-fill ${this.getConfiabilidadClass(auditoria.consistencia)}" 
+                                             style="width: ${(auditoria.consistencia / 5) * 100}%"></div>
+                                    </div>
+                                    <span>${auditoria.consistencia}/5</span>
+                                </div>
+                                <div class="confiabilidad-total">
+                                    <h5>Nivel de Confiabilidad General: ${auditoria.nivelConfiabilidad}/5 (${this.getConfiabilidadText(auditoria.nivelConfiabilidad)})</h5>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h4><i class="fas fa-comments"></i> Observaciones</h4>
+                            <div class="observaciones-detail">
+                                <div class="observacion-item">
+                                    <h6>Control Interno:</h6>
+                                    <p>${auditoria.observacionesControl || 'Sin observaciones'}</p>
+                                </div>
+                                <div class="observacion-item">
+                                    <h6>Documentación:</h6>
+                                    <p>${auditoria.observacionesDoc || 'Sin observaciones'}</p>
+                                </div>
+                                <div class="observacion-item">
+                                    <h6>Cumplimiento:</h6>
+                                    <p>${auditoria.observacionesCumpl || 'Sin observaciones'}</p>
+                                </div>
+                                <div class="observacion-item">
+                                    <h6>Consistencia:</h6>
+                                    <p>${auditoria.observacionesConsist || 'Sin observaciones'}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            eliminarAuditoria(id) {
+                if (confirm('¿Está seguro de eliminar esta auditoría? Esta acción no se puede deshacer.')) {
+                    this.auditorias = this.auditorias.filter(a => a.id !== id);
+                    this.saveToLocalStorage();
+                    this.loadAuditorias();
+                    this.updateDashboardStats();
+                    this.updateAlertasConfiabilidad();
+                    this.showNotification('Auditoría eliminada exitosamente', 'success');
+                }
+            }
+
+            // Estados Financieros
+            mostrarFormularioEstado() {
+                document.getElementById('formulario-estado').style.display = 'block';
+                document.getElementById('formulario-estado').scrollIntoView({ behavior: 'smooth' });
+                this.currentEstadoId = null;
+            }
+
+            saveEstadoFinanciero(form) {
+                const formData = new FormData(form);
+                const estado = {
+                    id: this.currentEstadoId || Date.now(),
+                    empresa: formData.get('empresa'),
+                    tipo: formData.get('tipo'),
+                    periodo: formData.get('periodo'),
+                    fecha: formData.get('fecha'),
+                    activoCorriente: parseFloat(formData.get('activoCorriente')) || 0,
+                    activoNoCorriente: parseFloat(formData.get('activoNoCorriente')) || 0,
+                    pasivoCorriente: parseFloat(formData.get('pasivoCorriente')) || 0,
+                    pasivoNoCorriente: parseFloat(formData.get('pasivoNoCorriente')) || 0,
+                    patrimonio: parseFloat(formData.get('patrimonio')) || 0,
+                    ingresos: parseFloat(formData.get('ingresos')) || 0,
+                    gastos: parseFloat(formData.get('gastos')) || 0,
+                    utilidadNeta: parseFloat(formData.get('utilidadNeta')) || 0,
+                    fechaCreacion: this.currentEstadoId ? this.estadosFinancieros.find(e => e.id === this.currentEstadoId).fechaCreacion : new Date().toISOString(),
+                    fechaModificacion: new Date().toISOString(),
+                    creadoPor: currentUser.username
+                };
+
+                // Calcular totales automáticamente
+                estado.totalActivos = estado.activoCorriente + estado.activoNoCorriente;
+                estado.totalPasivos = estado.pasivoCorriente + estado.pasivoNoCorriente;
+
+                if (this.currentEstadoId) {
+                    const index = this.estadosFinancieros.findIndex(e => e.id === this.currentEstadoId);
+                    this.estadosFinancieros[index] = estado;
+                } else {
+                    this.estadosFinancieros.push(estado);
+                }
+
+                this.saveToLocalStorage();
+                this.loadEstadosFinancieros();
+                this.cancelarFormularioEstado();
+                
+                this.showNotification('Estado financiero guardado exitosamente', 'success');
+            }
+
+            cancelarFormularioEstado() {
+                document.getElementById('formulario-estado').style.display = 'none';
+                document.getElementById('form-estado-financiero').reset();
+                this.currentEstadoId = null;
+            }
+
+            loadEstadosFinancieros() {
+                const tbody = document.getElementById('tbody-estados');
+                if (!tbody) return;
+
+                tbody.innerHTML = '';
+
+                if (this.estadosFinancieros.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 2rem; color: #7f8c8d;">
+                                <i class="fas fa-inbox" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                                No hay estados financieros registrados. Haga clic en "Nuevo Estado Financiero" para comenzar.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                this.estadosFinancieros.forEach(estado => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><strong>${estado.empresa}</strong></td>
+                        <td>${estado.tipo.replace('-', ' ').toUpperCase()}</td>
+                        <td>${estado.periodo}</td>
+                        <td>${new Date(estado.fecha).toLocaleDateString('es-BO')}</td>
+                        <td>Bs. ${estado.totalActivos.toLocaleString('es-BO', {minimumFractionDigits: 2})}</td>
+                        <td>Bs. ${estado.patrimonio.toLocaleString('es-BO', {minimumFractionDigits: 2})}</td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="btn btn-sm btn-primary" onclick="sistemaAuditoria.editarEstado(${estado.id})" title="Editar estado">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-success" onclick="sistemaAuditoria.verDetalleEstado(${estado.id})" title="Ver detalle">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="sistemaAuditoria.eliminarEstado(${estado.id})" title="Eliminar estado">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            // Métodos adicionales para estados financieros
+            editarEstado(id) {
+                const estado = this.estadosFinancieros.find(e => e.id === id);
+                if (!estado) return;
+
+                this.currentEstadoId = id;
+                
+                // Llenar el formulario con los datos
+                document.getElementById('ef-empresa').value = estado.empresa;
+                document.getElementById('ef-tipo').value = estado.tipo;
+                document.getElementById('ef-periodo').value = estado.periodo;
+                document.getElementById('ef-fecha').value = estado.fecha;
+                document.getElementById('activo-corriente').value = estado.activoCorriente;
+                document.getElementById('activo-no-corriente').value = estado.activoNoCorriente;
+                document.getElementById('pasivo-corriente').value = estado.pasivoCorriente;
+                document.getElementById('pasivo-no-corriente').value = estado.pasivoNoCorriente;
+                document.getElementById('patrimonio').value = estado.patrimonio;
+                document.getElementById('ingresos').value = estado.ingresos;
+                document.getElementById('gastos').value = estado.gastos;
+                document.getElementById('utilidad-neta').value = estado.utilidadNeta;
+
+                this.mostrarFormularioEstado();
+            }
+
+            verDetalleEstado(id) {
+                const estado = this.estadosFinancieros.find(e => e.id === id);
+                if (!estado) return;
+
+                const modal = this.createModal('Detalle de Estado Financiero', this.generateEstadoDetail(estado));
+                document.body.appendChild(modal);
+                modal.style.display = 'block';
+            }
+
+            generateEstadoDetail(estado) {
+                return `
+                    <div class="estado-detail">
+                        <div class="detail-section">
+                            <h4><i class="fas fa-building"></i> Información General</h4>
+                            <div class="detail-grid">
+                                <div><strong>Empresa:</strong> ${estado.empresa}</div>
+                                <div><strong>Tipo:</strong> ${estado.tipo.replace('-', ' ').toUpperCase()}</div>
+                                <div><strong>Período:</strong> ${estado.periodo}</div>
+                                <div><strong>Fecha:</strong> ${new Date(estado.fecha).toLocaleDateString('es-BO')}</div>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h4><i class="fas fa-chart-line"></i> Datos Financieros</h4>
+                            <div class="detail-grid">
+                                <div><strong>Activo Corriente:</strong> Bs. ${estado.activoCorriente.toLocaleString('es-BO', {minimumFractionDigits: 2})}</div>
+                                <div><strong>Activo No Corriente:</strong> Bs. ${estado.activoNoCorriente.toLocaleString('es-BO', {minimumFractionDigits: 2})}</div>
+                                <div><strong>Total Activos:</strong> Bs. ${estado.totalActivos.toLocaleString('es-BO', {minimumFractionDigits: 2})}</div>
+                                <div><strong>Pasivo Corriente:</strong> Bs. ${estado.pasivoCorriente.toLocaleString('es-BO', {minimumFractionDigits: 2})}</div>
+                                <div><strong>Pasivo No Corriente:</strong> Bs. ${estado.pasivoNoCorriente.toLocaleString('es-BO', {minimumFractionDigits: 2})}</div>
+                                <div><strong>Total Pasivos:</strong> Bs. ${estado.totalPasivos.toLocaleString('es-BO', {minimumFractionDigits: 2})}</div>
+                                <div><strong>Patrimonio:</strong> Bs. ${estado.patrimonio.toLocaleString('es-BO', {minimumFractionDigits: 2})}</div>
+                                <div><strong>Utilidad Neta:</strong> Bs. ${estado.utilidadNeta.toLocaleString('es-BO', {minimumFractionDigits: 2})}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            eliminarEstado(id) {
+                if (confirm('¿Está seguro de eliminar este estado financiero? Esta acción no se puede deshacer.')) {
+                    this.estadosFinancieros = this.estadosFinancieros.filter(e => e.id !== id);
+                    this.saveToLocalStorage();
+                    this.loadEstadosFinancieros();
+                    this.showNotification('Estado financiero eliminado exitosamente', 'success');
+                }
+            }
+
+            // Normativa
+            loadNormativa() {
+                const normativaContainer = document.getElementById('normativa-content');
+                if (!normativaContainer) return;
+
+                normativaContainer.innerHTML = `
+                    <div class="normativa-section">
+                        <h3>Normas de Auditoría de Bolivia (NAB)</h3>
+                        <ul class="normativa-list">
+                            <li>NAB 200: Objetivos globales del auditor independiente y realización de la auditoría de conformidad con las normas de auditoría</li>
+                            <li>NAB 210: Acuerdo de los términos del encargo de auditoría</li>
+                            <li>NAB 220: Control de calidad de la auditoría de estados financieros</li>
+                            <li>NAB 230: Documentación de auditoría</li>
+                            <li>NAB 240: Responsabilidades del auditor en la auditoría de estados financieros con respecto al fraude</li>
+                            <li>NAB 250: Consideración de las disposiciones legales y reglamentarias en la auditoría de estados financieros</li>
+                        </ul>
+                    </div>
+
+                    <div class="normativa-section">
+                        <h3>Criterios de Evaluación de Confiabilidad</h3>
+                        <ul class="normativa-list">
+                            <li><strong>Control Interno (25%):</strong> Evaluación del diseño e implementación de controles internos según framework COSO</li>
+                            <li><strong>Documentación de Respaldo (25%):</strong> Calidad y completitud de la documentación contable y de soporte</li>
+                            <li><strong>Cumplimiento Normativo (25%):</strong> Adherencia a las normativas contables y fiscales bolivianas vigentes</li>
+                            <li><strong>Consistencia de Registros (25%):</strong> Coherencia entre los diferentes estados financieros y períodos</li>
+                        </ul>
+                    </div>
+
+                    <div class="normativa-section">
+                        <h3>Escala de Calificación</h3>
+                        <ul class="normativa-list">
+                            <li><strong>5 - Excelente:</strong> Cumplimiento total, controles efectivos, documentación completa y organizada</li>
+                            <li><strong>4 - Bueno:</strong> Cumplimiento sustancial con deficiencias menores que no afectan la confiabilidad</li>
+                            <li><strong>3 - Regular:</strong> Cumplimiento parcial con deficiencias moderadas que requieren atención</li>
+                            <li><strong>2 - Insuficiente:</strong> Cumplimiento limitado con deficiencias significativas que afectan la confiabilidad</li>
+                            <li><strong>1 - Deficiente:</strong> Incumplimiento grave, controles inexistentes o inefectivos, riesgo crítico</li>
+                        </ul>
+                    </div>
+
+                    <div class="normativa-section">
+                        <h3>Marco Legal Boliviano</h3>
+                        <ul class="normativa-list">
+                            <li>Ley N° 1178 - Ley de Administración y Control Gubernamentales (SAFCO)</li>
+                            <li>Decreto Supremo N° 23215 - Reglamento de la Ley SAFCO</li>
+                            <li>Código de Comercio de Bolivia - Regulación de sociedades comerciales</li>
+                            <li>Ley N° 843 - Ley de Reforma Tributaria y sus modificaciones</li>
+                            <li>Normas Internacionales de Información Financiera (NIIF) adoptadas en Bolivia</li>
+                            <li>Resoluciones del Colegio de Auditores de Bolivia</li>
+                            <li>Normas emitidas por el Consejo Técnico Nacional de Auditoría y Contabilidad</li>
+                        </ul>
+                    </div>
+
+                    <div class="normativa-section">
+                        <h3>Procedimientos Mínimos de Auditoría</h3>
+                        <ul class="normativa-list">
+                            <li>Planificación de la auditoría y evaluación preliminar de riesgos</li>
+                            <li>Evaluación del sistema de control interno de la entidad</li>
+                            <li>Pruebas de cumplimiento de los controles establecidos</li>
+                            <li>Pruebas sustantivas de transacciones y saldos contables</li>
+                            <li>Procedimientos analíticos y comparativos</li>
+                            <li>Confirmaciones externas con terceros</li>
+                            <li>Revisión de eventos posteriores al cierre</li>
+                            <li>Obtención de representaciones de la gerencia</li>
+                            <li>Documentación completa del trabajo realizado</li>
+                            <li>Formación de opinión y emisión de dictamen</li>
+                        </ul>
+                    </div>
+
+                    <div class="normativa-section">
+                        <h3>Responsabilidades del Auditor</h3>
+                        <ul class="normativa-list">
+                            <li>Mantener independencia mental y de apariencia</li>
+                            <li>Ejercer escepticismo profesional en todo momento</li>
+                            <li>Cumplir con los estándares de competencia profesional</li>
+                            <li>Mantener confidencialidad de la información obtenida</li>
+                            <li>Realizar el trabajo con la debida diligencia profesional</li>
+                            <li>Comunicar oportunamente los hallazgos significativos</li>
+                            <li>Cumplir con los plazos establecidos en el encargo</li>
+                            <li>Mantener actualización profesional continua</li>
+                        </ul>
+                    </div>
+                `;
+            }
+
+            // Reportes
+            loadReportes() {
+                const reportesContainer = document.getElementById('reportes-content');
+                if (!reportesContainer) return;
+
+                reportesContainer.innerHTML = `
+                    <div class="report-filters card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-filter"></i> Filtros de Reportes</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="reporte-empresa">Empresa:</label>
+                                    <select id="reporte-empresa">
+                                        <option value="">Todas las empresas</option>
+                                        ${this.getUniqueEmpresas().map(emp => `<option value="${emp}">${emp}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reporte-periodo">Período:</label>
+                                    <select id="reporte-periodo">
+                                        <option value="">Todos los períodos</option>
+                                        ${this.getUniquePeriodos().map(per => `<option value="${per}">${per}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reporte-fecha-desde">Desde:</label>
+                                    <input type="date" id="reporte-fecha-desde">
+                                </div>
+                                <div class="form-group">
+                                    <label for="reporte-fecha-hasta">Hasta:</label>
+                                    <input type="date" id="reporte-fecha-hasta">
+                                </div>
+                            </div>
+                            
+                            <div class="report-actions">
+                                <button class="btn btn-primary" onclick="sistemaAuditoria.generateReport('pdf')">
+                                    <i class="fas fa-file-pdf"></i> Generar PDF
+                                </button>
+                                <button class="btn btn-success" onclick="sistemaAuditoria.generateReport('excel')">
+                                    <i class="fas fa-file-excel"></i> Exportar Excel
+                                </button>
+                                <button class="btn btn-info" onclick="sistemaAuditoria.generateReport('word')">
+                                    <i class="fas fa-file-word"></i> Generar Word
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-chart-bar"></i> Vista Previa del Reporte</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="reporte-preview">
+                                ${this.generateReportPreview()}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getUniqueEmpresas() {
+                const empresas = [...new Set(this.auditorias.map(a => a.empresa))];
+                return empresas.sort();
+            }
+
+            getUniquePeriodos() {
+                const periodos = [...new Set(this.auditorias.map(a => a.periodo))];
+                return periodos.sort().reverse();
+            }
+
+            generateReportPreview() {
+                if (this.auditorias.length === 0) {
+                    return `
+                        <div style="text-align: center; padding: 2rem; color: #7f8c8d;">
+                            <i class="fas fa-chart-line" style="font-size: 3rem; margin-bottom: 1rem; display: block; color: #bdc3c7;"></i>
+                            <h4>No hay datos para generar reportes</h4>
+                            <p>Comience registrando algunas auditorías para ver el análisis estadístico aquí.</p>
+                        </div>
+                    `;
+                }
+
+                const estadisticas = this.calculateStatistics();
+                
+                return `
+                    <div class="report-summary">
+                        <h4>Resumen Ejecutivo de Auditorías</h4>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <h5>Total de Auditorías</h5>
+                                <span class="stat-number">${estadisticas.total}</span>
+                            </div>
+                            <div class="stat-card">
+                                <h5>Promedio de Confiabilidad</h5>
+                                <span class="stat-number">${estadisticas.promedioConfiabilidad.toFixed(2)}</span>
+                            </div>
+                            <div class="stat-card">
+                                <h5>Auditorías de Alto Riesgo</h5>
+                                <span class="stat-number">${estadisticas.altoRiesgo}</span>
+                            </div>
+                        </div>
+                        
+                        <h4>Distribución por Nivel de Confiabilidad</h4>
+                        <div class="confiabilidad-distribution">
+                            ${this.generateConfiabilidadChart(estadisticas)}
+                        </div>
+                    </div>
+                `;
+            }
+
+            calculateStatistics() {
+                const total = this.auditorias.length;
+                const suma = this.auditorias.reduce((acc, a) => acc + a.nivelConfiabilidad, 0);
+                const promedioConfiabilidad = total > 0 ? suma / total : 0;
+                const altoRiesgo = this.auditorias.filter(a => a.nivelConfiabilidad < 2.5).length;
+                
+                const distribucion = {
+                    excelente: this.auditorias.filter(a => a.nivelConfiabilidad >= 4.5).length,
+                    bueno: this.auditorias.filter(a => a.nivelConfiabilidad >= 3.5 && a.nivelConfiabilidad < 4.5).length,
+                    regular: this.auditorias.filter(a => a.nivelConfiabilidad >= 2.5 && a.nivelConfiabilidad < 3.5).length,
+                    deficiente: this.auditorias.filter(a => a.nivelConfiabilidad < 2.5).length
+                };
+
+                return {
+                    total,
+                    promedioConfiabilidad,
+                    altoRiesgo,
+                    distribucion
+                };
+            }
+
+            generateConfiabilidadChart(estadisticas) {
+                const { distribucion } = estadisticas;
+                const total = estadisticas.total;
+                
+                if (total === 0) {
+                    return '<p style="text-align: center; color: #7f8c8d;">No hay datos suficientes para mostrar el gráfico.</p>';
+                }
+                
+                return `
+                    <div class="chart-bars">
+                        <div class="chart-bar">
+                            <label>Excelente</label>
+                            <div class="bar">
+                                <div class="bar-fill excellent" style="width: ${(distribucion.excelente / total) * 100}%"></div>
+                            </div>
+                            <span>${distribucion.excelente} (${((distribucion.excelente / total) * 100).toFixed(1)}%)</span>
+                        </div>
+                        <div class="chart-bar">
+                            <label>Bueno</label>
+                            <div class="bar">
+                                <div class="bar-fill good" style="width: ${(distribucion.bueno / total) * 100}%"></div>
+                            </div>
+                            <span>${distribucion.bueno} (${((distribucion.bueno / total) * 100).toFixed(1)}%)</span>
+                        </div>
+                        <div class="chart-bar">
+                            <label>Regular</label>
+                            <div class="bar">
+                                <div class="bar-fill regular" style="width: ${(distribucion.regular / total) * 100}%"></div>
+                            </div>
+                            <span>${distribucion.regular} (${((distribucion.regular / total) * 100).toFixed(1)}%)</span>
+                        </div>
+                        <div class="chart-bar">
+                            <label>Deficiente</label>
+                            <div class="bar">
+                                <div class="bar-fill poor" style="width: ${(distribucion.deficiente / total) * 100}%"></div>
+                            </div>
+                            <span>${distribucion.deficiente} (${((distribucion.deficiente / total) * 100).toFixed(1)}%)</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Generación de reportes
+            generateReport(format) {
+                if (this.auditorias.length === 0) {
+                    this.showNotification('No hay datos para generar el reporte. Registre algunas auditorías primero.', 'warning');
+                    return;
+                }
+
+                const filtros = this.getReportFilters();
+                const datosFiltered = this.applyFilters(filtros);
+                
+                if (datosFiltered.length === 0) {
+                    this.showNotification('No se encontraron datos con los filtros aplicados.', 'warning');
+                    return;
+                }
+                
+                switch(format) {
+                    case 'pdf':
+                        this.generatePDFReport(datosFiltered, filtros);
+                        break;
+                    case 'excel':
+                        this.generateExcelReport(datosFiltered, filtros);
+                        break;
+                    case 'word':
+                        this.generateWordReport(datosFiltered, filtros);
+                        break;
+                }
+            }
+
+            getReportFilters() {
+                return {
+                    empresa: document.getElementById('reporte-empresa')?.value || '',
+                    periodo: document.getElementById('reporte-periodo')?.value || '',
+                    fechaDesde: document.getElementById('reporte-fecha-desde')?.value || '',
+                    fechaHasta: document.getElementById('reporte-fecha-hasta')?.value || ''
+                };
+            }
+
+            applyFilters(filtros) {
+                let datos = [...this.auditorias];
+                
+                if (filtros.empresa) {
+                    datos = datos.filter(a => a.empresa === filtros.empresa);
+                }
+                
+                if (filtros.periodo) {
+                    datos = datos.filter(a => a.periodo === filtros.periodo);
+                }
+                
+                if (filtros.fechaDesde) {
+                    datos = datos.filter(a => a.fechaInicio >= filtros.fechaDesde);
+                }
+                
+                if (filtros.fechaHasta) {
+                    datos = datos.filter(a => a.fechaInicio <= filtros.fechaHasta);
+                }
+                
+                return datos;
+            }
+
+            generatePDFReport(datos, filtros) {
+                const content = this.generateReportContent(datos, filtros);
+                const blob = new Blob([content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Reporte_Auditoria_${new Date().toISOString().split('T')[0]}.txt`;
+                a.click();
+                
+                URL.revokeObjectURL(url);
+                this.showNotification('Reporte PDF generado exitosamente', 'success');
+            }
+
+            generateExcelReport(datos, filtros) {
+                const csvContent = this.generateCSVContent(datos);
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Reporte_Auditoria_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                
+                URL.revokeObjectURL(url);
+                this.showNotification('Reporte Excel generado exitosamente', 'success');
+            }
+
+            generateWordReport(datos, filtros) {
+                const content = this.generateReportContent(datos, filtros);
+                const blob = new Blob([content], { type: 'text/plain;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Reporte_Auditoria_${new Date().toISOString().split('T')[0]}.docx`;
+                a.click();
+                
+                URL.revokeObjectURL(url);
+                this.showNotification('Reporte Word generado exitosamente', 'success');
+            }
+
+            generateReportContent(datos, filtros) {
+                const fecha = new Date().toLocaleDateString('es-BO');
+                const estadisticas = this.calculateStatisticsForData(datos);
+                
+                let content = `SISTEMA DE AUDITORÍA DE CONFIABILIDAD - BOLIVIA\n`;
+                content += `========================================================\n\n`;
+                content += `Reporte generado el: ${fecha}\n`;
+                content += `Generado por: ${currentUser.name} (${currentUser.role})\n\n`;
+                
+                content += `FILTROS APLICADOS:\n`;
+                content += `------------------\n`;
+                content += `- Empresa: ${filtros.empresa || 'Todas las empresas'}\n`;
+                content += `- Período: ${filtros.periodo || 'Todos los períodos'}\n`;
+                content += `- Fecha desde: ${filtros.fechaDesde || 'No especificada'}\n`;
+                content += `- Fecha hasta: ${filtros.fechaHasta || 'No especificada'}\n\n`;
+                
+                content += `RESUMEN EJECUTIVO:\n`;
+                content += `-----------------\n`;
+                content += `- Total de auditorías: ${datos.length}\n`;
+                content += `- Promedio de confiabilidad: ${estadisticas.promedio.toFixed(2)}/5\n`;
+                content += `- Auditorías completadas: ${estadisticas.completadas}\n`;
+                content += `- Auditorías pendientes: ${estadisticas.pendientes}\n`;
+                content += `- Auditorías de alto riesgo: ${estadisticas.altoRiesgo}\n\n`;
+                
+                content += `DISTRIBUCIÓN POR NIVEL DE CONFIABILIDAD:\n`;
+                content += `----------------------------------------\n`;
+                content += `- Excelente (4.5-5.0): ${estadisticas.distribucion.excelente} auditorías\n`;
+                content += `- Bueno (3.5-4.4): ${estadisticas.distribucion.bueno} auditorías\n`;
+                content += `- Regular (2.5-3.4): ${estadisticas.distribucion.regular} auditorías\n`;
+                content += `- Deficiente (<2.5): ${estadisticas.distribucion.deficiente} auditorías\n\n`;
+                
+                content += `DETALLE DE AUDITORÍAS:\n`;
+                content += `=====================\n\n`;
+                
+                datos.forEach((auditoria, index) => {
+                    content += `${index + 1}. ${auditoria.empresa}\n`;
+                    content += `   NIT: ${auditoria.nit}\n`;
+                    content += `   Período: ${auditoria.periodo}\n`;
+                    content += `   Auditor: ${auditoria.auditor}\n`;
+                    content += `   Fecha inicio: ${new Date(auditoria.fechaInicio).toLocaleDateString('es-BO')}\n`;
+                    content += `   Fecha fin: ${auditoria.fechaFin ? new Date(auditoria.fechaFin).toLocaleDateString('es-BO') : 'Pendiente'}\n`;
+                    content += `   Confiabilidad: ${auditoria.nivelConfiabilidad}/5 (${this.getConfiabilidadText(auditoria.nivelConfiabilidad)})\n`;
+                    content += `   Estado: ${auditoria.estado.charAt(0).toUpperCase() + auditoria.estado.slice(1)}\n`;
+                    content += `   \n`;
+                    content += `   Evaluación detallada:\n`;
+                    content += `   - Control Interno: ${auditoria.controlInterno}/5\n`;
+                    content += `   - Documentación: ${auditoria.documentacion}/5\n`;
+                    content += `   - Cumplimiento: ${auditoria.cumplimiento}/5\n`;
+                    content += `   - Consistencia: ${auditoria.consistencia}/5\n`;
+                    content += `\n`;
+                    if (auditoria.observacionesControl || auditoria.observacionesDoc || 
+                        auditoria.observacionesCumpl || auditoria.observacionesConsist) {
+                        content += `   Observaciones:\n`;
+                        if (auditoria.observacionesControl) content += `   - Control Interno: ${auditoria.observacionesControl}\n`;
+                        if (auditoria.observacionesDoc) content += `   - Documentación: ${auditoria.observacionesDoc}\n`;
+                        if (auditoria.observacionesCumpl) content += `   - Cumplimiento: ${auditoria.observacionesCumpl}\n`;
+                        if (auditoria.observacionesConsist) content += `   - Consistencia: ${auditoria.observacionesConsist}\n`;
+                        content += `\n`;
+                    }
+                    content += `   ${'-'.repeat(50)}\n\n`;
+                });
+                
+                content += `\nFin del reporte\n`;
+                content += `Generado por el Sistema de Auditoría de Confiabilidad - Bolivia\n`;
+                
+                return content;
+            }
+
+            calculateStatisticsForData(datos) {
+                const total = datos.length;
+                const suma = datos.reduce((acc, a) => acc + a.nivelConfiabilidad, 0);
+                const promedio = total > 0 ? suma / total : 0;
+                const completadas = datos.filter(a => a.estado === 'completada').length;
+                const pendientes = datos.filter(a => a.estado === 'pendiente').length;
+                const altoRiesgo = datos.filter(a => a.nivelConfiabilidad < 2.5).length;
+                
+                const distribucion = {
+                    excelente: datos.filter(a => a.nivelConfiabilidad >= 4.5).length,
+                    bueno: datos.filter(a => a.nivelConfiabilidad >= 3.5 && a.nivelConfiabilidad < 4.5).length,
+                    regular: datos.filter(a => a.nivelConfiabilidad >= 2.5 && a.nivelConfiabilidad < 3.5).length,
+                    deficiente: datos.filter(a => a.nivelConfiabilidad < 2.5).length
+                };
+
+                return {
+                    total,
+                    promedio,
+                    completadas,
+                    pendientes,
+                    altoRiesgo,
+                    distribucion
+                };
+            }
+
+            generateCSVContent(datos) {
+                let csv = '\ufeff'; // BOM para UTF-8
+                csv += 'Empresa,NIT,Período,Auditor,Fecha Inicio,Fecha Fin,Control Interno,Documentación,Cumplimiento,Consistencia,Confiabilidad,Estado\n';
+                
+                datos.forEach(auditoria => {
+                    csv += `"${auditoria.empresa}","${auditoria.nit}","${auditoria.periodo}","${auditoria.auditor}",`;
+                    csv += `"${auditoria.fechaInicio}","${auditoria.fechaFin || 'Pendiente'}",`;
+                    csv += `${auditoria.controlInterno},${auditoria.documentacion},${auditoria.cumplimiento},${auditoria.consistencia},`;
+                    csv += `${auditoria.nivelConfiabilidad},"${auditoria.estado}"\n`;
+                });
+                
+                return csv;
+            }
+
+            // Utilidades
+            createModal(title, content) {
+                const modal = document.createElement('div');
+                modal.className = 'modal';
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>${title}</h3>
+                            <button class="close" onclick="this.closest('.modal').remove()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            ${content}
+                        </div>
+                    </div>
+                `;
+                
+                // Cerrar al hacer clic fuera del modal
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.remove();
+                    }
+                });
+                
+                return modal;
+            }
+
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.innerHTML = `
+                    <div class="notification-content">
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                        <span>${message}</span>
+                    </div>
+                `;
+                
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${type === 'success' ? '#27ae60' : type === 'error' ? '#e74c3c' : type === 'warning' ? '#f39c12' : '#3498db'};
+                    color: white;
+                    padding: 1rem;
+                    border-radius: 8px;
+                    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                    z-index: 1001;
+                    opacity: 0;
+                    transform: translateX(100px);
+                    transition: all 0.3s ease;
+                    max-width: 300px;
+                    word-wrap: break-word;
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // Animar entrada
+                setTimeout(() => {
+                    notification.style.opacity = '1';
+                    notification.style.transform = 'translateX(0)';
+                }, 10);
+                
+                // Remover después de 5 segundos
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    notification.style.transform = 'translateX(100px)';
+                    setTimeout(() => notification.remove(), 300);
+                }, 5000);
+            }
+
+            setupFormValidation() {
+                // Validación en tiempo real
+                const inputs = document.querySelectorAll('input, select, textarea');
+                inputs.forEach(input => {
+                    input.addEventListener('blur', () => this.validateField(input));
+                    input.addEventListener('input', () => this.clearFieldError(input));
+                });
+            }
+
+            validateField(field) {
+                const value = field.value.trim();
+                const isRequired = field.hasAttribute('required');
+                const type = field.type;
+                
+                let isValid = true;
+                let errorMessage = '';
+                
+                if (isRequired && !value) {
+                    isValid = false;
+                    errorMessage = 'Este campo es requerido';
+                } else if (type === 'email' && value && !this.isValidEmail(value)) {
+                    isValid = false;
+                    errorMessage = 'Formato de email inválido';
+                } else if (type === 'number' && value && isNaN(value)) {
+                    isValid = false;
+                    errorMessage = 'Debe ser un número válido';
+                }
+                
+                if (isValid) {
+                    field.classList.remove('invalid');
+                    field.classList.add('valid');
+                    this.hideFieldError(field);
+                } else {
+                    field.classList.remove('valid');
+                    field.classList.add('invalid');
+                    this.showFieldError(field, errorMessage);
+                }
+                
+                return isValid;
+            }
+
+            clearFieldError(field) {
+                field.classList.remove('invalid');
+                this.hideFieldError(field);
+            }
+
+            showFieldError(field, message) {
+                let errorElement = field.parentNode.querySelector('.error-message');
+                if (!errorElement) {
+                    errorElement = document.createElement('div');
+                    errorElement.className = 'error-message';
+                    field.parentNode.appendChild(errorElement);
+                }
+                errorElement.textContent = message;
+                errorElement.classList.add('show');
+            }
+
+            hideFieldError(field) {
+                const errorElement = field.parentNode.querySelector('.error-message');
+                if (errorElement) {
+                    errorElement.classList.remove('show');
+                }
+            }
+
+            isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+
+            setupConfiabilidadCalculation() {
+                const criterios = ['control-interno', 'documentacion', 'cumplimiento', 'consistencia'];
+                criterios.forEach(criterio => {
+                    const element = document.getElementById(criterio);
+                    if (element) {
+                        element.addEventListener('change', this.updateConfiabilidadPreview.bind(this));
+                    }
+                });
+            }
+
+            updateConfiabilidadPreview() {
+                const controlInterno = parseInt(document.getElementById('control-interno')?.value) || 0;
+                const documentacion = parseInt(document.getElementById('documentacion')?.value) || 0;
+                const cumplimiento = parseInt(document.getElementById('cumplimiento')?.value) || 0;
+                const consistencia = parseInt(document.getElementById('consistencia')?.value) || 0;
+                
+                const promedio = (controlInterno + documentacion + cumplimiento + consistencia) / 4;
+                
+                // Mostrar vista previa si existe el elemento
+                let previewElement = document.getElementById('confiabilidad-preview');
+                if (!previewElement && promedio > 0) {
+                    previewElement = document.createElement('div');
+                    previewElement.id = 'confiabilidad-preview';
+                    previewElement.className = 'confiabilidad-preview';
+                    previewElement.style.cssText = `
+                        background: #f8f9fa;
+                        padding: 1rem;
+                        border-radius: 8px;
+                        margin-top: 1rem;
+                        border-left: 4px solid var(--primary-color);
+                    `;
+                    
+                    const evaluacionSection = document.querySelector('.evaluacion-confiabilidad');
+                    if (evaluacionSection) {
+                        evaluacionSection.appendChild(previewElement);
+                    }
+                }
+                
+                if (previewElement && promedio > 0) {
+                    previewElement.innerHTML = `
+                        <h5>Vista Previa del Nivel de Confiabilidad</h5>
+                        <div class="confiabilidad-indicator">
+                            <div class="confiabilidad-bar" style="width: 100px;">
+                                <div class="confiabilidad-fill ${this.getConfiabilidadClass(promedio)}" 
+                                     style="width: ${(promedio / 5) * 100}%"></div>
+                            </div>
+                            <span><strong>${promedio.toFixed(1)}/5</strong></span>
+                            <span>(${this.getConfiabilidadText(promedio)})</span>
+                        </div>
+                    `;
+                } else if (previewElement && promedio === 0) {
+                    previewElement.remove();
+                }
+            }
+
+            saveToLocalStorage() {
+                try {
+                    localStorage.setItem('auditorias', JSON.stringify(this.auditorias));
+                    localStorage.setItem('estadosFinancieros', JSON.stringify(this.estadosFinancieros));
+                } catch (error) {
+                    console.error('Error al guardar en localStorage:', error);
+                    this.showNotification('Error al guardar los datos localmente', 'error');
+                }
+            }
+        }
+
+        // Funciones globales para acceso desde HTML
+        function mostrarFormularioAuditoria() {
+            if (window.sistemaAuditoria) {
+                sistemaAuditoria.mostrarFormularioAuditoria();
+            }
+        }
+
+        function cancelarFormulario() {
+            if (window.sistemaAuditoria) {
+                sistemaAuditoria.cancelarFormulario();
+            }
+        }
+
+        function mostrarFormularioEstado() {
+            if (window.sistemaAuditoria) {
+                sistemaAuditoria.mostrarFormularioEstado();
+            }
+        }
+
+        function cancelarFormularioEstado() {
+            if (window.sistemaAuditoria) {
+                sistemaAuditoria.cancelarFormularioEstado();
+            }
+        }
+    </script>
+</body>
+</html>
+
